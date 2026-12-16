@@ -56,6 +56,7 @@ export function createDriving(game) {
         lastHud=state;
         document.body.classList.toggle('in-vehicle',!!vehicle);
         panel.hidden=!text&&!verb;
+        if(panel.hidden || device!=="touch") braking=false;
         label.textContent=text;
         label.hidden=!text;
         const key=device==='gamepad'?'R3 · ':device==='touch'?'':'F · ';
