@@ -33,9 +33,10 @@ export function hedgeGeometry(runs) {
                 }
             }
         }
+        // Face each end outward, opposite the winding of its shared side edges.
         const last = first + steps*n;
         for (let j=1; j<n-1; j++)
-            indices.push(first,first+j,first+j+1, last,last+j+1,last+j);
+            indices.push(first,first+j+1,first+j, last,last+j,last+j+1);
     }
     const geometry = new T.BufferGeometry();
     geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
