@@ -1,3 +1,4 @@
+import { faceMotion } from './face-motion.js';
 import { THREE as T } from '../lib/three.js';
 
 // Each person has a habitual stance, a side to check while waiting and their own
@@ -39,6 +40,7 @@ export function createStaffActing(model, id) {
     }
     const chest = joint('spine002'), neck = joint('spine004'), head = joint('spine005');
     const face = model.getObjectByName('headfront');
+    const expression = faceMotion(model,id);
     const direction = new T.Vector3();
     const arms = ['L', 'R'].map(suffix => ({
         side: suffix === 'L' ? 1 : -1,
@@ -84,6 +86,14 @@ export function createStaffActing(model, id) {
                 if (phrase >= 2.25) { phrase -= 2.25; activeHand *= -1; }
             }
             const t = time * tempo;
+            // Uneven blink intervals, a brief close on a nod and softer releases between syllables.
+            if (expression) {
+                const cycle = (t + phase + 1.7) % 9.7;
+                expression.x = Math.max(pulse(cycle,.068,.098,.208), pulse(cycle-4.12,.06,.09,.19),
+                    reaction==='yes' ? pulse(age,.065,.09,.18) : 0);
+                const vowel = .41 + .27*Math.sin(phrase*24) + .21*Math.sin(phrase*37);
+                expression.y = ease(expression.y, speech*Math.min(1,vowel+.55*accent),24,dt);
+            }
             const hearing = listening && !speaking && !walking;
             listenWeight = ease(listenWeight,hearing ? 1 : 0,5,dt);
             listenTime = listening ? listenTime + dt * tempo : 0;
@@ -109,9 +119,10 @@ export function createStaffActing(model, id) {
             // just below it. Yield to conversation targets and walking.
             const rest = still * (1 - attending);
             const level = Math.atan2(direction.y, Math.hypot(direction.x,direction.z));
-            const pitch = rest * T.MathUtils.clamp(level + .055, -.34, .12) + .115 * acknowledge + (look?.pitch || 0) + correction * Math.atan2(direction.y, direction.z) + (downward ? .26 : -.04) * glance + .15 * nod - .076 * ask +
+            const inhale = Math.sin(t*1.72+.35*Math.sin(t*.57));
+            const pitch = -.017*inhale*rest + .028*speech*accent + rest * T.MathUtils.clamp(level + .055, -.34, .12) + .115 * acknowledge + (look?.pitch || 0) + correction * Math.atan2(direction.y, direction.z) + (downward ? .26 : -.04) * glance + .15 * nod - .076 * ask +
                 .044 * Math.sin(phrase * 4.8) * speech + .033 * accent;
-            chest(-.028 * rest + .011 * Math.sin(1.67 * t) + .048 * speech + .035 * listenWeight, yaw * .22 + .045 * tilt, side * .035 * settle);
+            chest(-.028 * rest + .018 * inhale * still + .048 * speech + .035 * listenWeight, yaw * .22 + .045 * tilt + .026 * rest * Math.sin(t*.93), side * .035 * settle);
             neck(.31 * pitch, yaw * .28, 0);
             head(.69 * pitch, yaw * .5, .055 * tilt + side * (.107 * ask + .035 * attending + .024 * Math.cos(t * .87)));
             for (const arm of arms) {

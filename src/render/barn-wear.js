@@ -52,6 +52,11 @@ const floorWear = `
     float sweep = (1.-smoothstep(.0,.32,wheel))*.76;
     float crumbs = clamp(stone.b*1.6+.17*(grit-.5),0.,1.);
     if (!pen && !bedding) {
+        // Narrow broom grooves and paired tyre marks soften into the slab at distance.
+        float lineDist = abs(fract((p.y+.04)/4.)-.5)*4.;
+        float joint = (1.-smoothstep(.005,.013+fwidth(p.y),lineDist))*micro;
+        float smudge = texture2D(farmDetail,vec2(p.x*1.85,p.y*.16)).a;
+        diffuseColor.rgb *= 1.-.26*joint-.14*sweep*smudge;
         float fringe = verge*(1.-sweep);
         diffuseColor.rgb *= 1.-fringe*(.16+.2*slurry);
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.46,.314,.142),crumbs*(.14+.83*fringe));
@@ -178,6 +183,15 @@ export function barnFinish(kind) {
         bool pen = p.x>fence && p.x< -194.7 && p.y< -45. && p.y> -132.;
     `;
     const feedStrip = `
+        // Diffuse spill on the concrete from the two runs of light fittings.
+        float run = p.y < -44.3 ? 1. : 0.;
+        float startZ = mix(-41.9,-133.7,run);
+        float spacing = mix(37.9/7.,89.4/17.,run);
+        vec2 pool = vec2((p.x+209.55)*.46, (fract((p.y-startZ)/spacing)-.5)*spacing*.54);
+        float spill = max(0.,1.-dot(pool,pool)*.49)*step(startZ,p.y)*step(p.y,mix(-4.,-44.3,run));
+        diffuseColor.rgb *= 1.+vec3(.32,.29,.21)*spill*spill;
+        float contact = abs(p.x-(p.y > -42. ? -205.445 : fence));
+        diffuseColor.rgb *= .76+.24*smoothstep(.03,.46,contact+.09*drag);
         float carts = max(abs(p.x+196.105)-2.36,abs(p.y+17.73)-1.12);
         diffuseColor.rgb *= .47+.53*smoothstep(-.32,.42,carts+.38*(blotch-.5)+.19*(grit-.5));
         // Worn blue coating just outside the two nursery intake bins.

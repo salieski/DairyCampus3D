@@ -226,7 +226,7 @@ export function createSiteGround({ campus }) {
             campus.root.traverse(m => {
                 if (m.isMesh && campusKind(m) === 'floor_water') edges.push(...shoreline(m));
             });
-            paintShallows(edges);
+            paintShallows(edges, campus.root);
             const reeds = root.getObjectByName('Site_Reeds');
             if (reeds) {
                 instanceReeds(reeds,edges);

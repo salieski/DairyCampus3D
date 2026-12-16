@@ -62,6 +62,24 @@ function finishVerge(shader, kind) {
             float asphalt = max(max(road,apron),serviceLane);
             vec3 tar = vec3(.145,.141,.129)*(.79+.28*medium+.49*aggregateGrain+.18*grain);
             diffuseColor.rgb = mix(diffuseColor.rgb,tar,asphalt*.92);
+            // Staggered concrete pavers on the angled footpath to the milking barn.
+            vec2 pathDir=normalize(vec2(82.206,16.231));
+            vec2 delta=sp-vec2(-44.559,41.0585);
+            float station=dot(delta,pathDir);
+            float crossfall=dot(delta,vec2(-pathDir.y,pathDir.x));
+            if(station<0. && station> -83.8 && abs(crossfall)<1.55 && sp.x< -44.559) {
+                contact=smoothstep(1.31,1.57,abs(crossfall)+.04*grain);
+                vec2 unit=vec2(station/.112,crossfall/.224);
+                vec2 footprint=fwidth(unit);
+                unit.y+=.5*mod(floor(unit.x),2.);
+                vec2 seam=abs(fract(unit)-.5);
+                vec2 line=smoothstep(vec2(.471,.485)-footprint*.5,vec2(.5)+footprint*.5,seam);
+                float border=smoothstep(1.38,1.42,abs(crossfall));
+                float mortar=max(line.x,line.y)*(1.-smoothstep(.3,1.,length(footprint)));
+                float tint=surfaceNoise(floor(unit))-.5;
+                vec3 paving=vec3(.227,.207,.185)*(.86+.24*medium+.31*tint*closeDetail+.37*aggregateGrain);
+                diffuseColor.rgb=mix(paving*(1.-mortar*.52),vec3(.34,.31,.265)*(.95+.22*grain),border);
+            }
             // Pale crushed stone with compacted wheel lines around the bend.
             float along = min(0.,sp.y+125.9);
             float offset = length(vec2(sp.x+176.3,along))-11.6;
@@ -77,6 +95,14 @@ function finishVerge(shader, kind) {
             vec3 soil = vec3(.19,.132,.066)*(.69+.64*widthNoise+.67*grain);
             soil = mix(soil,vec3(.32,.255,.168)*(.67+.66*widthNoise+.71*grain),gravel*.68);
             diffuseColor.rgb = mix(diffuseColor.rgb, soil, max(lip*.81,clamp(shoulder*${grass ? '.78' : '.66'} + specks*.32,0.,.94)));
+            // Broken edge of fine aggregate and tufts growing into the shoulder.
+            float fleck = (widthNoise-.5)*.51 + grain*.68 + (fringe-.5)*.42;
+            float vergeBand = smoothstep(.56,1.07,contact+fleck*.55);
+            vec3 gritColor=mix(vec3(.135,.094,.051),vec3(.48,.407,.30),fineNoise);
+            float chipsAtEdge = smoothstep(.55,.78,fineNoise+.17*widthNoise);
+            diffuseColor.rgb=mix(diffuseColor.rgb,gritColor,vergeBand*(.10+.38*chipsAtEdge)*closeDetail);
+            float tuftMask=smoothstep(.55,.84,fringe-.37*grain+.21*widthNoise);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.118,.17,.041)*(.71+.53*widthNoise),tuftMask*vergeBand*.43);
             ${grass ? '' : `
             // Dust settles in the joints of the clinker and spills onto concrete.
             float border = (1.-abs(2.*coverage.g-1.))*smoothstep(.52,.96,coverage.r);

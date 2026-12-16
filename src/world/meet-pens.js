@@ -81,4 +81,56 @@ export function addHeadlocks(group) {
     locks.name = 'Meet · verzinkte voerhekken';
     locks.castShadow = locks.receiveShadow = true;
     group.add(locks);
+    fitAisle(group,steel);
+}
+
+// Repeated portal frames, feed rail collars and suspended strip lights share
+// two instance buffers and follow the barn's interior visibility switch.
+function fitAisle(group,steel) {
+    const frame=[], lamps=[];
+    function member(x,y,z,w,h,d,pitch=0) {
+        frame.push(new T.Matrix4().makeRotationZ(pitch).scale(new T.Vector3(w,h,d)).setPosition(x,y,z));
+    }
+    for (const {left,start,end,bays,cubicles} of MEET_PENS) {
+        if(cubicles) continue;
+        const span=end-start;
+        member(left,1.31,start+span/2,.079,.084,span);
+        for(let i=0;i<=bays;i++) {
+            const z=start+span*i/bays;
+            member(left,1.26,z,.11,.21,.115);
+            member(left-.059,1.25,z,.023,.042,.043);
+            if(i%3===0 || i===bays) {
+                member(left,1.89,z,.092,1.22,.092);
+                member(left,1.42,z,.14,.12,.135);
+            }
+        }
+        member(left,2.51,start+span/2,.075,.09,span);
+    }
+    for(const [start,end,eave,ridge] of [[-41.9,-4,4.12,-199.56],[-133.7,-44.3,3.94,-202.77]]) {
+        const rise=.405, span=ridge+212.55, count=Math.ceil((end-start)/5.5);
+        const mid=(end+start)/2;
+        for(let j=1;j<5;j++) {
+            const u=span*j/5;
+            member(-212.55+u,eave+rise*u-.32,mid,.096,.135,end-start,Math.atan(rise));
+        }
+        member(-209.55,3.88,mid,.066,.07,end-start);
+        for(let i=0;i<count;i++) {
+            const z=start+(end-start)*(i+.5)/count;
+            member(-212.55,eave/2-.16,z,.145,eave-.32,.145);
+            member(-212.55+span/2,eave+rise*span/2-.49,z,span*Math.hypot(1,rise),.22,.115,Math.atan(rise));
+            member(-211.75,eave+.8*rise-1.05,z,Math.hypot(1.6,1.76),.115,.104,Math.atan2(1.76,1.6));
+            member(-209.55,(eave+rise*3-.56+3.88)/2,z,.033,eave+rise*3-.56-3.88,.033);
+            member(-209.55,3.81,z,.28,.10,1.48);
+            lamps.push(new T.Matrix4().makeScale(.215,.045,1.39).setPosition(-209.55,3.74,z));
+        }
+    }
+    const box=new T.BoxGeometry();
+    for (const [parts,material,name] of [[frame,steel,'Meet · steelwork'],[lamps,new T.MeshBasicMaterial({color:0xfff4d5}),'Meet · aisle lights']]) {
+        const mesh=new T.InstancedMesh(box,material,parts.length);
+        parts.forEach((m,i)=>mesh.setMatrixAt(i,m));
+        mesh.name=name;
+        mesh.receiveShadow=parts===frame;
+        group.add(mesh);
+    }
+
 }

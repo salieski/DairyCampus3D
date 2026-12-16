@@ -13,9 +13,9 @@ export function createEnvironmentMode({ scene, skyHorizonColor, skyMesh, cloudsG
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.NoToneMapping;
         renderer.toneMappingExposure = 1;
-        ambientLight.intensity = 0.29;
-        sunLight.intensity = 0.84;
-        hemiLight.intensity = 0.24;
+        ambientLight.intensity = 0.235;
+        sunLight.intensity = 0.91;
+        hemiLight.intensity = 0.35;
     }
     updateEnvironment();
     return { updateEnvironment };

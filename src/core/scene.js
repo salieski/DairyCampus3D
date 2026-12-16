@@ -52,7 +52,7 @@ export function createScene({} = {}) {
             midColor: { value: skyMidColor },
             horizonColor: { value: skyHorizonColor },
             cloudNoise: { value: noise }, wind: { value: 0 }, cloudCover: { value: 0 },
-            sunDir: { value: new THREE.Vector3(13, 34, -30).normalize() }
+            sunDir: { value: SUN_OFFSET.clone().normalize() }
         },
         vertexShader: `
             // The dome is centred on the camera every frame, so the view direction
@@ -144,7 +144,7 @@ export function createSceneLights({ scene } = {}) {
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff8ee, 1.25);
+    const sunLight = new THREE.DirectionalLight(0xfff1dc, 1.25);
     sunLight.position.copy(SUN_OFFSET);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = PHONE ? 1024 : 2048;
@@ -160,7 +160,7 @@ export function createSceneLights({ scene } = {}) {
     scene.add(sunLight);
     scene.add(sunLight.target);
 
-    const hemiLight = new THREE.HemisphereLight(0xe0eafa, 0x66645c, 0.55);
+    const hemiLight = new THREE.HemisphereLight(0xcce3ff, 0x938265, 0.55);
     scene.add(hemiLight);
     return {
         ambientLight,
