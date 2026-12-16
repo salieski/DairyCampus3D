@@ -1,3 +1,4 @@
+import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader.js';
 import { THREE as T } from '../lib/three.js';
 
 const VERT = `
@@ -125,7 +126,7 @@ void main() {
     gl_FragColor = vec4(col, 1.0);
 }`;
 
-export function createInkPass(renderer) {
+export function createInkPass(renderer, { antialias = false } = {}) {
     const size = new T.Vector2();
     const target = new T.WebGLRenderTarget(1, 1, {
         minFilter: T.LinearFilter,
@@ -161,6 +162,17 @@ export function createInkPass(renderer) {
     quadScene.add(quad);
     const quadCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
+    // Resolve the final ink edges too. Reuse the quad and skip the depth buffer.
+    const inkBuffer = antialias ? new T.WebGLRenderTarget(1, 1, { depthBuffer: false }) : null;
+    const fxaa = antialias ? new T.ShaderMaterial({
+        ...FXAAShader,
+        uniforms: {
+            tDiffuse: { value: inkBuffer.texture },
+            resolution: material.uniforms.uTexel
+        },
+        depthTest: false,
+        depthWrite: false
+    }) : null;
     let enabled = true;
 
     return {
@@ -183,10 +195,19 @@ export function createInkPass(renderer) {
             u.uTime.value = performance.now() / 1000;
             renderer.setRenderTarget(target);
             renderer.render(scene, camera);
-            renderer.setRenderTarget(null);
+            if (inkBuffer && (inkBuffer.width !== size.x || inkBuffer.height !== size.y)) {
+                inkBuffer.setSize(size.x, size.y);
+            }
+            renderer.setRenderTarget(inkBuffer);
             const auto = renderer.autoClear;
             renderer.autoClear = false;
             renderer.render(quadScene, quadCamera);
+            if (fxaa) {
+                renderer.setRenderTarget(null);
+                quad.material = fxaa;
+                renderer.render(quadScene, quadCamera);
+                quad.material = material;
+            }
             renderer.autoClear = auto;
         }
     };

@@ -98,7 +98,9 @@ export function createScene({} = {}) {
     const renderer = PHONE ? phoneRenderer() : new THREE.WebGLRenderer({ antialias: true });
     const campusArt = createCampusArt(renderer);
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, PHONE ? 1.25 : 2));
+    // Give retina phones a sharper image while bounding GPU cost on tablets.
+    const mobileLimit = Math.sqrt(1800000 / Math.max(1, window.innerWidth * window.innerHeight));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, PHONE ? Math.max(1, mobileLimit) : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);

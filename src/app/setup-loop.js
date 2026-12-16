@@ -9,7 +9,7 @@ import { shared } from './forward.js';
 export function setupLoop(game) {
     const { bootstrap, cameraControls, player, arrival, playerMovement, freePlay } = game;
 
-    game.inkPass = createInkPass(bootstrap.renderer);
+    game.inkPass = createInkPass(bootstrap.renderer, { antialias: PHONE });
     const loopState = shared(
         { isTransitioning: cameraControls },
         { isGameMode: player, introStage: arrival, cameraLocked: arrival, cinematicTween: arrival }
@@ -21,7 +21,7 @@ export function setupLoop(game) {
         driving: game.driving,
         machineDetail: game.storyWorld.updateDetail,
         // Fewer pixels when frames are slow (retina screens render at up to 2x).
-        resolution: createAdaptiveResolution(bootstrap.renderer, { min: PHONE ? 0.75 : 1 }),
+        resolution: createAdaptiveResolution(bootstrap.renderer, { min: PHONE ? Math.min(1.25, bootstrap.renderer.getPixelRatio()) : 1 }),
         inkPass: game.inkPass,
         sunLight: game.lights.sunLight,
         scene: bootstrap.scene,
