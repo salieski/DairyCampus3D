@@ -1,0 +1,81 @@
+/* ?tour=1: nothing of the game's interface, only the picture and the titles. */
+body.tour-mode #game-quick-actions,
+body.tour-mode #game-hud,
+body.tour-mode .action-prompt,
+body.tour-mode #look-hint,
+body.tour-mode #touch-controls,
+body.tour-mode #toast,
+body.tour-mode #sun-counter,
+body.tour-mode .cow-phone,
+body.tour-mode .story-ui,
+body.tour-mode #pad-hints,
+body.tour-mode .emote-wheel,
+body.tour-mode .sun-dialogue,
+body.tour-mode .minigame-hud,
+body.tour-mode #campus-bounds-btn,
+body.tour-mode .staff-book,
+body.tour-mode .staff-tour {
+    display: none !important;
+}
+body.tour-mode,
+body.tour-mode canvas {
+    cursor: none;
+}
+
+.tour-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9300;
+    pointer-events: none;
+    font-family: var(--ui-font);
+}
+.tour-bars i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 7vh;
+    background: #000;
+}
+.tour-bars i:first-child {
+    top: 0;
+}
+.tour-bars i:last-child {
+    bottom: 0;
+}
+.tour-start {
+    all: unset;
+    pointer-events: auto;
+    cursor: pointer;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    gap: 6px;
+    text-align: center;
+    padding: 22px 34px;
+    border-radius: 18px;
+    color: var(--ui-ink);
+    background: var(--ui-surface-strong);
+    box-shadow: var(--ui-shadow);
+}
+.tour-start strong {
+    font: 700 20px var(--ui-font);
+}
+.tour-start span {
+    font: 500 14px var(--ui-font);
+    color: var(--ui-ink-soft);
+}
+.tour-start[hidden] {
+    display: none;
+}
+.tour-end {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    transition: opacity 2.5s ease;
+}
+.tour-end.visible {
+    opacity: 1;
+}

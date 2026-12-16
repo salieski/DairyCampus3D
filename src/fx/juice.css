@@ -1,0 +1,13 @@
+.juice-flash {
+    position: fixed; inset: 0; z-index: 9240; pointer-events: none; opacity: 0;
+}
+/* A soft lens vignette: pulls the eye to the middle, warmer edges. */
+.juice-vignette {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    background: radial-gradient(120% 95% at 50% 46%, transparent 58%, rgba(20, 18, 40, 0.18) 82%, rgba(12, 10, 30, 0.38) 100%);
+    opacity: 0; transition: opacity 0.8s ease;
+}
+body.game-active .juice-vignette { opacity: 1; }
+.juice-vignette.cinematic {
+    background: radial-gradient(110% 85% at 50% 50%, transparent 48%, rgba(10, 8, 24, 0.3) 80%, rgba(6, 4, 16, 0.6) 100%);
+}

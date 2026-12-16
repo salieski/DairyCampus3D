@@ -1,0 +1,176 @@
+.sun-dialogue.campus-chat:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 12px 12px max(5vh, env(safe-area-inset-bottom));
+    gap: 12px;
+    background: linear-gradient(transparent 54%, #0a1f2b70);
+    font-family: var(--sun-font);
+}
+.campus-chat .sun-banner,
+.campus-chat .sun-choice-anchor {
+    position: relative;
+    inset: auto;
+    max-width: 100%;
+}
+.campus-chat .sun-banner {
+    width: min(600px, 96%);
+    box-sizing: border-box;
+    padding: 21px 30px 18px;
+    border-radius: 12px 28px 26px 26px;
+    color: #172e3c;
+    background: #fffcf0;
+    box-shadow:
+        0 5px #d5cca9,
+        0 12px 32px #16233044;
+}
+.chat-speaker {
+    position: absolute;
+    bottom: calc(100% - 11px);
+    left: 18px;
+    background: #124c52;
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px 20px 20px 5px;
+    font: 600 19px/1.1 var(--sun-font);
+    transform: rotate(-1deg);
+}
+.chat-speaker span {
+    margin-left: 10px;
+    font-size: 14px;
+    color: #b9f4d0;
+}
+.chat-text {
+    font: 500 clamp(18px, 2.1vw, 23px) / 1.27 var(--sun-font);
+}
+.chat-next {
+    display: none;
+    position: absolute;
+    right: 13px;
+    bottom: 12px;
+    font-size: 29px;
+    color: #08765e;
+}
+.chat-next.visible {
+    display: block;
+}
+.campus-chat .sun-choice {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    text-shadow: none;
+    font: 600 17px/1.1 var(--sun-font);
+}
+.campus-chat .sun-option {
+    min-height: 44px;
+    padding: 0 17px;
+    background: #133744;
+    box-shadow: 0 3px #0a2330;
+    border-radius: 22px;
+}
+.campus-chat .sun-option:not(.selected) {
+    color: white;
+}
+.campus-chat .sun-option:is(.selected, :hover) {
+    color: #173543;
+    background: #ffda56;
+    box-shadow: 0 3px #bb7b27;
+}
+.campus-chat .sun-cursor {
+    display: none;
+}
+.campus-chat.leaving {
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+@media (max-height: 500px) {
+    .campus-chat .sun-banner {
+        padding: 16px 22px 10px;
+    }
+    .chat-text {
+        font-size: 17px;
+    }
+}
+body:is(.task-active, .dialogue-active) :is(.story-meters, .story-banner, .story-prompt, .story-subtitle, #sun-counter, .job-guide) {
+    visibility: hidden !important;
+}
+.campus-chat .sun-option {
+    text-align: center;
+    max-width: 90vw;
+    box-sizing: border-box;
+}
+@media (max-height: 500px) {
+    .campus-chat .sun-option {
+        font-size: 15px;
+        min-height: 40px;
+    }
+}
+.job-guide {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    pointer-events: auto;
+    width: max-content;
+    max-width: 80vw;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #153943ee;
+    color: white;
+    border: 0;
+    cursor: pointer;
+    border-radius: 20px;
+    padding: 7px 13px;
+    min-height: 38px;
+    font: 500 15px/1.15 var(--sun-font);
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+}
+.job-guide:hover {
+    background: #166358;
+}
+.job-guide b:before {
+    content: '▲';
+    color: #ffdc5a;
+}
+html[data-input='keyboard'] .job-guide:before {
+    content: 'G';
+    color: #ffdc5a;
+    font-weight: 700;
+}
+@media (pointer: coarse) {
+    .job-guide {
+        min-height: 44px;
+    }
+}
+
+.tap-staff {
+    position: fixed;
+    bottom: max(26px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 46;
+    border: 2px solid #fff9db;
+    background: #193744;
+    color: #fff9db;
+    padding: 12px 16px;
+    font: 600 17px/1.2 var(--ui-font);
+    border-radius: 30px;
+    white-space: nowrap;
+    touch-action: manipulation;
+}
+body:is(.task-active, .dialogue-active) .tap-staff { display: none; }
+body:is(.task-active, .dialogue-active) #touch-controls { visibility: hidden; }
+@media (max-width: 440px) {
+    .tap-staff { bottom: max(106px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 600px) {
+    body.game-active #toast { width: max-content; box-sizing: border-box; }
+    body:has(.tap-staff:not([hidden])) #toast,
+    body:is(.task-active, .dialogue-active) #toast { display: none; }
+}

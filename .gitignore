@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+.env*
+.DS_Store
+*.log
+*.blend*
+*.fbx
+*.psd
+*.map
+coverage/
+playwright-report/
+test-results/

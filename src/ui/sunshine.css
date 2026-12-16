@@ -1,0 +1,254 @@
+/* Sunshine-style game UI: royal-blue bubbles, white rounded italic type, sunny-yellow accents.
+   Covers in-game dialogue, prompts, toasts, the HUD counter and minigame overlays;
+   the Esc/settings screen, main menu and dev tools keep their own look. */
+:root {
+    --sun-font: Fredoka, "Baloo 2", "Arial Rounded MT Bold", Inter, sans-serif;
+    --sun-blue: #2433c9;
+    --sun-blue-light: #4157ec;
+    --sun-blue-edge: #8ea0ff;
+    --sun-blue-deep: #141d7a;
+    --sun-glass: rgba(36, 51, 201, 0.9);
+    --sun-ink: #ffffff;
+    --sun-yellow: #ffd83a;
+    --sun-yellow-deep: #d98a00;
+    --sun-green: #6fdc4a;
+    --sun-red: #ff6a4d;
+    --sun-shadow: 0 6px 0 rgba(10, 14, 70, 0.28), 0 14px 28px rgba(10, 14, 70, 0.3);
+    --sun-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Dialogue ---------- */
+.sun-dialogue {
+    position: fixed;
+    inset: 0;
+    z-index: 9400;
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.sun-dialogue[hidden] { display: none; }
+.sun-banner, .sun-choice-anchor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+}
+.sun-float {
+    transform-origin: 50% 100%;
+    transform: rotate(var(--sun-tilt, 0deg));
+}
+.sun-banner-svg {
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 5px 0 rgba(10, 14, 70, 0.25)) drop-shadow(0 12px 18px rgba(10, 14, 70, 0.28));
+    animation: sunFloat 2.6s ease-in-out infinite;
+}
+.sun-banner.enter .sun-float { animation: sunEnter 0.42s var(--sun-pop) both; }
+.sun-banner.boing .sun-banner-svg { animation: sunBoing 0.32s var(--sun-pop), sunFloat 2.6s ease-in-out 0.32s infinite; }
+.sun-dialogue.leaving .sun-banner .sun-float { animation: sunLeave 0.18s ease-in both; }
+.sun-dialogue.leaving .sun-choice { animation: sunLeave 0.18s ease-in both; }
+
+.sun-arc { fill: none; stroke: url(#sun-banner-fill); stroke-linecap: round; opacity: 0.94; }
+.sun-arc-edge { fill: none; stroke: var(--sun-blue-edge); stroke-linecap: round; opacity: 0.55; }
+.sun-arc-gloss { fill: none; stroke: #fff; stroke-linecap: round; opacity: 0.16; }
+.sun-text {
+    font: italic 600 var(--sun-size, 25px) var(--sun-font);
+    fill: var(--sun-ink);
+    letter-spacing: 0.01em;
+    paint-order: stroke;
+    stroke: var(--sun-blue-deep);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+}
+.sun-hidden { fill-opacity: 0; stroke-opacity: 0; }
+.sun-name-text {
+    font: italic 700 calc(var(--sun-size, 25px) * 0.62) var(--sun-font);
+    fill: var(--sun-yellow);
+    paint-order: stroke;
+    stroke: var(--sun-blue-deep);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    letter-spacing: 0.04em;
+}
+.sun-next { opacity: 0; transition: opacity 0.12s ease; }
+.sun-next.visible { opacity: 1; }
+.sun-next-bob { fill: var(--sun-yellow); stroke: var(--sun-blue-deep); stroke-width: 2; stroke-linejoin: round; animation: sunNext 0.7s ease-in-out infinite; }
+
+.sun-choice {
+    display: grid;
+    gap: 2px;
+    padding: 12px 30px 14px 20px;
+    border-radius: 48% 52% 46% 54% / 56% 50% 50% 44%;
+    background: radial-gradient(120% 90% at 30% 20%, var(--sun-blue-light), var(--sun-blue) 70%);
+    box-shadow: inset 0 0 0 3px rgba(142, 160, 255, 0.55), var(--sun-shadow);
+    font: italic 600 clamp(19px, 2.4vw, 25px) / 1.2 var(--sun-font);
+    color: var(--sun-ink);
+    text-shadow: 0 2px 0 var(--sun-blue-deep);
+    opacity: 0.96;
+}
+.sun-choice-anchor[hidden] { display: none; }
+.sun-choice.pop { animation: sunChoice 0.34s var(--sun-pop) both; }
+.sun-option { display: flex; align-items: center; gap: 8px; padding: 2px 6px; border-radius: 10px; }
+.sun-option:hover { background: rgba(255, 255, 255, 0.08); }
+.sun-cursor { color: var(--sun-yellow); font-size: 0.8em; visibility: hidden; }
+.sun-option.selected .sun-cursor { visibility: visible; animation: sunCursor 0.6s ease-in-out infinite; }
+.sun-option.selected { color: #fff; }
+.sun-option:not(.selected) { color: rgba(214, 222, 255, 0.72); }
+.sun-option.picked { animation: sunPicked 0.26s ease-out; }
+.sun-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+body.dialogue-active .action-prompt,
+body.dialogue-active #look-hint,
+body.dialogue-active #game-hud { visibility: hidden !important; }
+
+@keyframes sunEnter {
+    0% { transform: rotate(var(--sun-tilt, 0deg)) translateY(24px) scale(0.2, 0.1); opacity: 0; }
+    60% { opacity: 1; }
+    100% { transform: rotate(var(--sun-tilt, 0deg)) scale(1); opacity: 1; }
+}
+@keyframes sunLeave { to { transform: rotate(var(--sun-tilt, 0deg)) translateY(10px) scale(0.6, 0.3); opacity: 0; } }
+@keyframes sunBoing { 0% { transform: scale(0.94, 1.06); } 100% { transform: scale(1); } }
+@keyframes sunFloat { 50% { transform: translateY(-4px); } }
+@keyframes sunNext { 50% { transform: translateY(4px); } }
+@keyframes sunCursor { 50% { transform: translateX(3px); } }
+@keyframes sunChoice { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sunPicked { 50% { transform: scale(1.15); } }
+
+/* ---------- Button glyphs: the yellow key of the name badge over a staff member's head ---------- */
+.action-prompt .glyph-key,
+#look-hint .glyph-key {
+    min-width: 26px; height: 26px; border-radius: 9px;
+    background: #ffda56; color: #172d3a;
+    font: 600 14px/1 var(--sun-font);
+    box-shadow: 0 2px #bb7b27;
+}
+.action-prompt .glyph-pad, #look-hint .glyph-pad {
+    width: 26px; height: 26px; background: #fffcf0; box-shadow: 0 2px #0a2330;
+    font: 700 13px/1 var(--sun-font);
+}
+
+/* ---------- Action prompts (talk, feed, doors, phone): the conversation's dark green ---------- */
+.action-prompt,
+#look-hint {
+    font-family: var(--sun-font) !important;
+    background: #153943 !important;
+    color: #fffdf5 !important;
+    border: 0 !important;
+    box-shadow: 0 3px #0a2330, 0 10px 24px #16233044 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    font-style: normal !important;
+    text-shadow: none;
+}
+.action-prompt {
+    font-weight: 600 !important;
+    font-size: 17px !important;
+    padding: 6px 20px 6px 7px !important;
+    animation: sunPromptIn 0.3s var(--sun-pop) both, sunPromptBob 2.4s ease-in-out 0.3s infinite;
+}
+.action-prompt:hover { background: #166358 !important; }
+html[data-input="touch"] .action-prompt { padding: 10px 22px 10px 10px !important; font-size: 18px !important; }
+#look-hint { font-weight: 500 !important; font-size: 14px !important; }
+@keyframes sunPromptIn { from { transform: translateX(-50%) scale(0.4); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+@keyframes sunPromptBob { 50% { transform: translateX(-50%) translateY(-3px); } }
+
+/* ---------- Toast: a slip of the conversation's paper ---------- */
+#toast {
+    left: 50% !important;
+    right: auto !important;
+    top: max(64px, calc(env(safe-area-inset-top) + 56px));
+    bottom: auto !important;
+    transform: translate(-50%, -18px) scale(0.6) !important;
+    border: 0 !important;
+    border-left: 0 !important;
+    border-radius: 999px !important;
+    padding: 10px 26px !important;
+    background: #fffcf0 !important;
+    color: #172e3c !important;
+    font: 600 17px/1.25 var(--sun-font) !important;
+    text-align: center;
+    text-shadow: none;
+    box-shadow: 0 4px #d5cca9, 0 12px 28px #16233044 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: opacity 0.2s ease, transform 0.38s var(--sun-pop) !important;
+    max-width: calc(100vw - 32px) !important;
+}
+#toast.visible { transform: translate(-50%, 0) scale(1) !important; }
+
+/* ---------- Shine counter HUD ---------- */
+#sun-counter {
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left));
+    top: max(54px, calc(env(safe-area-inset-top) + 46px));
+    z-index: 24;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+    font: italic 700 34px/1 var(--sun-font);
+    color: var(--sun-yellow);
+    -webkit-text-stroke: 2px var(--sun-blue-deep);
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 var(--sun-blue-deep), 0 6px 10px rgba(10, 14, 70, 0.35);
+}
+body.game-active:not(.landing-active) #sun-counter { display: inline-flex; }
+@media (pointer: coarse) { #sun-counter { top: calc(max(14px, env(safe-area-inset-top)) + 96px); } }
+body.dialogue-active #sun-counter { opacity: 0.4; }
+#sun-counter .sun-shine {
+    width: 38px; height: 38px; margin-right: 2px;
+    filter: drop-shadow(0 3px 0 var(--sun-blue-deep));
+    animation: sunSpin 6s linear infinite;
+}
+#sun-counter .sun-times { font-size: 0.7em; color: #fff; }
+#sun-counter .sun-total { font-size: 0.55em; color: #fff; align-self: flex-end; margin-bottom: 3px; }
+#sun-counter.bump { animation: sunBump 0.5s var(--sun-pop); }
+@keyframes sunSpin { to { transform: rotate(360deg); } }
+@keyframes sunBump { 30% { transform: scale(1.35) rotate(-6deg); } }
+
+/* ---------- Controls help and pad hints ---------- */
+#game-controls summary {
+    font-family: var(--sun-font) !important;
+    font-style: italic;
+    background: radial-gradient(130% 120% at 30% 10%, var(--sun-blue-light), var(--sun-blue) 70%) !important;
+    color: #fff !important;
+    border: 2px solid rgba(142, 160, 255, 0.7) !important;
+    box-shadow: var(--sun-shadow) !important;
+    text-shadow: 0 2px 0 var(--sun-blue-deep);
+}
+#game-controls .hud-q { background: var(--sun-yellow); color: var(--sun-blue-deep); font-style: normal; text-shadow: none; }
+#game-controls .hud-help {
+    font-family: var(--sun-font);
+    background: var(--sun-glass);
+    border: 2px solid rgba(142, 160, 255, 0.7);
+    border-radius: 26px;
+    box-shadow: var(--sun-shadow);
+    color: #fff;
+}
+#game-controls .hud-help::before { background: var(--sun-yellow); }
+#game-controls .hud-controls span { color: rgba(220, 226, 255, 0.85); }
+#game-controls .hud-controls b { color: #fff; }
+#game-controls .hud-subbadge { color: var(--sun-yellow); }
+#game-controls .glyph-key { background: #fff; color: var(--sun-blue); box-shadow: inset 0 -2px 0 #c7cff5; }
+#game-controls .glyph-pad { background: #fff; }
+#game-controls .glyph-stick, #game-controls .glyph-shoulder { border-color: #fff; color: #fff; }
+#pad-hints {
+    font-family: var(--sun-font) !important;
+    font-style: italic;
+    color: #fff !important;
+    text-shadow: 0 2px 0 var(--sun-blue-deep);
+    background: linear-gradient(90deg, transparent, rgba(36, 51, 201, 0.82) 14%, rgba(36, 51, 201, 0.82) 86%, transparent) !important;
+}
+#pad-hints .glyph-pad { background: #fff; box-shadow: 0 2px 0 var(--sun-blue-deep); }
+#pad-hints .glyph-stick, #pad-hints .glyph-shoulder { border-color: #fff; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+    .sun-banner-svg, .sun-next-bob, .sun-option.selected .sun-cursor, .action-prompt, #sun-counter .sun-shine { animation: none !important; }
+}
+
+/* The next-page arrow only shows once the page has been up long enough to read. */
+.sun-dialogue:not(.page-done) .sun-next-bob { opacity: 0; }
+.sun-dialogue.page-done .sun-next-bob { transition: opacity 0.35s ease 0.4s; }
+.sun-banner.enter .sun-float { animation-duration: 0.55s; }

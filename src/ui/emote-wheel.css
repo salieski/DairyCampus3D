@@ -1,0 +1,76 @@
+.emote-wheel {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: grid;
+    place-items: center;
+    font-family: var(--ui-font);
+    background: radial-gradient(circle at 50% 50%, rgba(6, 49, 61, 0.28), rgba(6, 49, 61, 0) 60%);
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    user-select: none;
+}
+.emote-wheel.visible {
+    opacity: 1;
+}
+/* Closed, it must not sit over the game (it would take the click that captures the mouse). */
+.emote-wheel[hidden] {
+    display: none;
+}
+.emote-wheel-ring {
+    position: relative;
+    width: 0;
+    height: 0;
+}
+.emote-wheel-item {
+    all: unset;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+    transform: translate(var(--x), var(--y)) scale(0.94);
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--ui-ink);
+    font: 600 12px var(--ui-font);
+    background: var(--ui-surface-strong);
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.emote-wheel-icon {
+    font-size: 26px;
+    line-height: 1;
+}
+.emote-wheel-item.selected {
+    transform: translate(var(--x), var(--y)) scale(1.1);
+    background: var(--ui-accent);
+    color: #fff;
+}
+.emote-wheel-hub {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    color: var(--ui-ink);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow);
+    font: 700 15px var(--ui-font);
+    text-align: center;
+    align-content: center;
+}
+.emote-wheel-hub small {
+    font: 500 11px var(--ui-font);
+    color: var(--ui-ink-soft);
+}

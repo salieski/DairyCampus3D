@@ -1,0 +1,322 @@
+.minigame-hud {
+    position: fixed;
+    z-index: 9500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--sun-font);
+}
+.minigame-hud [hidden],
+.minigame-hud[hidden] {
+    display: none !important;
+}
+.minigame-pill {
+    padding: 9px 20px;
+    border-radius: 22px;
+}
+.minigame-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 24px;
+    text-align: center;
+    animation: slip-in 0.22s ease-out;
+}
+.minigame-result p {
+    margin: 0 0 14px;
+}
+.minigame-actions {
+    display: flex;
+}
+.mg-meter {
+    position: relative;
+    width: 100%;
+    height: 16px;
+    border-radius: 8px;
+    background: rgba(20, 29, 122, 0.75);
+    border: 2px solid rgba(142, 160, 255, 0.7);
+    overflow: hidden;
+}
+.mg-meter .zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(111, 220, 74, 0.45);
+}
+.mg-meter .fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 8px;
+    background: var(--sun-yellow);
+}
+.mg-meter-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8px;
+    font: italic 700 9px/1 var(--sun-font);
+    color: rgba(255, 255, 255, 0.75);
+    pointer-events: none;
+}
+.mg-progress {
+    height: 8px;
+}
+.mg-progress .fill {
+    background: var(--sun-green);
+}
+
+/* The work stays in the player's hands. The carousel keeps the whole 3D view. */
+body.task-active :is(#sun-counter, #game-hud, #game-controls, #look-hint, .action-prompt, #pad-hints) {
+    visibility: hidden;
+}
+.minigame-hud:not([hidden]) {
+    inset: 0;
+    transform: none;
+    width: auto;
+    padding: max(14px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    justify-content: center;
+    background: #0b273979;
+    backdrop-filter: blur(3px);
+    pointer-events: auto;
+    color: #153943;
+    font-family: var(--sun-font);
+}
+.minigame-hud.minigame-carousel {
+    justify-content: flex-end;
+    background: none;
+    backdrop-filter: none;
+}
+.task-close {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    top: max(12px, env(safe-area-inset-top));
+    z-index: 2;
+    border: none;
+    background: #153943;
+    color: white;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font: 28px/1 var(--sun-font);
+    cursor: pointer;
+}
+.task-paper {
+    width: min(90vw, 780px, 113vh);
+    background: #fffaf0;
+    border-radius: 15px;
+    box-shadow:
+        0 6px #d9cdb6,
+        0 16px 42px #021b2a57;
+    animation: slip-in 0.27s ease-out;
+    overflow: auto;
+    max-height: 78dvh;
+    overscroll-behavior: contain;
+}
+@keyframes slip-in {
+    from {
+        transform: translateY(16px) rotate(-1deg);
+        opacity: 0;
+    }
+}
+.task-paper header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 600 clamp(18px, 3vw, 24px) / 1.2 var(--sun-font);
+    padding: 12px 22px;
+    background: #174b50;
+    color: white;
+}
+.task-paper header span {
+    color: #f7d968;
+    font-size: 17px;
+}
+.task-play canvas {
+    width: 100%;
+    display: block;
+    touch-action: none;
+    cursor: pointer;
+}
+.minigame-hud .minigame-pill {
+    color: white;
+    background: #143842;
+    border: none;
+    box-shadow: none;
+    text-align: center;
+    text-shadow: none;
+    font: 500 clamp(15px, 2vw, 18px) / 1.2 var(--sun-font);
+    max-width: min(86vw, 720px);
+    margin-top: 5px;
+}
+.minigame-hud:is(.finished) :is(.task-paper, .mg-meter, .task-close) {
+    display: none;
+}
+.minigame-hud.finished {
+    justify-content: center;
+    background: #0b273979;
+}
+.minigame-hud .minigame-result {
+    background: #fffaee;
+    color: #153943;
+    border-radius: 20px;
+    text-shadow: none;
+    width: min(80vw, 460px);
+    font: 500 20px/1.3 var(--sun-font);
+    box-shadow: 0 5px #d9cdb6;
+}
+.minigame-result .minigame-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+.minigame-result .minigame-actions button,
+.task-play button {
+    background: #e2edde;
+    border: 0;
+    border-radius: 12px;
+    font: 600 clamp(15px, 2vw, 18px) / 1.2 var(--sun-font);
+    color: #163d40;
+    padding: 10px 14px;
+    cursor: pointer;
+    min-height: 44px;
+    box-shadow: 0 3px #a0bba9;
+    text-shadow: none;
+}
+.minigame-result .minigame-actions button::before {
+    display: none;
+}
+.minigame-result .minigame-actions button:is(:hover, :focus),
+.task-play button:is(.picked, :hover, :focus-visible) {
+    background: #ffdf71;
+    color: #153943;
+    box-shadow: 0 3px #bd8d29;
+}
+.task-play section {
+    padding: clamp(14px, 3vw, 30px);
+    font: 500 clamp(16px, 2vw, 21px) / 1.35 var(--sun-font);
+}
+.task-play h3 {
+    margin: 0;
+    font: 600 clamp(20px, 3vw, 26px) / 1.2 var(--sun-font);
+}
+.task-play h3 small {
+    float: right;
+    font-size: 16px;
+}
+.day-plan ul {
+    padding-left: 22px;
+    margin: 12px 0;
+}
+.day-plan li::marker {
+    color: #178172;
+}
+.slots,
+.samples {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 18px 0;
+    gap: 5px;
+}
+.slots span {
+    border-top: 2px solid #68ae98;
+    background: #eee9da;
+    padding: 9px;
+    min-width: 0;
+    font-size: clamp(14px, 2vw, 18px);
+}
+.slots small {
+    display: block;
+    color: #567270;
+    margin-bottom: 6px;
+}
+.slips {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+.samples {
+    grid-template-columns: repeat(6, 1fr);
+    height: clamp(158px, 32vh, 260px);
+}
+.samples button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 4px 0 9px;
+    white-space: nowrap;
+    font-size: clamp(12px, 2vw, 18px);
+}
+.samples button i {
+    border-radius: 8px 8px 1px 1px;
+    background: #16827c;
+    width: 60%;
+}
+.samples button:disabled {
+    opacity: 0.42;
+}
+.minigame-carousel .mg-meter {
+    width: min(86vw, 590px);
+}
+@media (max-width: 570px) {
+    .slots {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .task-paper {
+        width: 96vw;
+    }
+    .task-paper header {
+        padding-right: 54px;
+    }
+}
+@media (max-height: 500px) {
+    .task-paper header {
+        display: none;
+    }
+    .minigame-hud .minigame-pill {
+        font-size: 14px;
+        padding: 5px 12px;
+    }
+    .task-play section {
+        padding: 10px 16px;
+    }
+    .slots,
+    .day-plan ul {
+        margin: 8px 0;
+    }
+}
+.minigame-result p {
+    color: inherit;
+    text-shadow: none;
+    font: inherit;
+}
+.minigame-actions button[hidden] {
+    display: none !important;
+}
+.minigame-result .minigame-actions {
+    flex-direction: row;
+    align-items: center;
+}
+.minigame-pill:has(.minigame-status:empty) {
+    display: none;
+}
+
+.minigame-delivery .day-plan p {
+    margin: 14px 0 22px;
+    max-width: 46ch;
+}
+.minigame-delivery .slips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.minigame-delivery .slips button:disabled {
+    opacity: .48;
+    cursor: default;
+    text-decoration: line-through;
+}

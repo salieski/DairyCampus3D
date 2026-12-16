@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dairy Campus</title>
+    <link rel="icon" href="data:,">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+    <div id="game-quick-actions">
+        <button class="pill-btn" id="btnGameSettings" title="Instellingen">⚙ <span class="label">Instellingen</span></button>
+    </div>
+
+    <div id="game-hud">
+        <details id="game-controls">
+            <summary aria-label="Besturing tonen of verbergen"><span class="hud-q">?</span><span>Besturing</span></summary>
+            <div class="hud-help">
+                <span id="hud-controller-badge" class="hud-subbadge">Toetsenbord &amp; muis</span>
+                <div class="hud-controls hud-for-keyboard">
+                    <span>Rondkijken <b><i class="glyph glyph-key">Klik</i> dan muis</b></span>
+                    <span>Muis vrijgeven <b><i class="glyph glyph-key">Esc</i></b></span>
+                    <span>Lopen <b><i class="glyph glyph-key">W</i><i class="glyph glyph-key">A</i><i class="glyph glyph-key">S</i><i class="glyph glyph-key">D</i></b></span>
+                    <span>Sprinten <b><i class="glyph glyph-key">Shift</i></b></span>
+                    <span>Actie / praten / aaien <b><i class="glyph glyph-key">E</i></b></span>
+                    <span>Tractor / Exos in- of uitstappen <b><i class="glyph glyph-key">F</i></b></span>
+                    <span>Rijden en sturen <b>WASD · Spatie rem · C terugkijken</b></span>
+                    <span>Telefoon / koe bekijken <b><i class="glyph glyph-key">T</i></b></span>
+                    <span>Emotes <b><i class="glyph glyph-key">B</i> ingedrukt</b></span>
+                    <span>Zoomen <b><i class="glyph glyph-key">Scroll</i></b></span>
+                    <span>Pauze en besturing <b><i class="glyph glyph-key">Esc</i> of <i class="glyph glyph-key">H</i></b></span>
+                    <span>Verlaat spel <b><i class="glyph glyph-key">G</i></b></span>
+                </div>
+                <div class="hud-controls hud-for-gamepad">
+                    <span>Lopen <b><i class="glyph glyph-stick">L</i></b></span>
+                    <span>Camera <b><i class="glyph glyph-stick">R</i></b></span>
+                    <span>Actie / praten / aaien <b><i class="glyph glyph-pad glyph-b2" data-pad="2"></i></b></span>
+                    <span>Telefoon / koe bekijken <b><i class="glyph glyph-pad glyph-b3" data-pad="3"></i></b></span>
+                    <span>Sprinten <b><i class="glyph glyph-pad glyph-b1" data-pad="1"></i> of <i class="glyph glyph-stick">L3</i></b></span>
+                    <span>Emotes <b><i class="glyph glyph-shoulder" data-btn="lb"></i> ingedrukt</b></span>
+                    <span>Zoomen <b><i class="glyph glyph-shoulder" data-btn="lt"></i><i class="glyph glyph-shoulder" data-btn="rt"></i></b></span>
+                    <span>Tractor / Exos <b>R3 instappen · RT gas · LT achteruit · A rem</b></span>
+                    <span>Camera achter je <b><i class="glyph glyph-stick">R3</i></b></span>
+                    <span>Menu's <b><i class="glyph glyph-stick">L</i> kiezen, <i class="glyph glyph-pad glyph-b0" data-pad="0"></i> kies, <i class="glyph glyph-pad glyph-b1" data-pad="1"></i> terug</b></span>
+                    <span>Koeienrace <b><i class="glyph glyph-shoulder" data-btn="rt"></i> gas, <i class="glyph glyph-shoulder" data-btn="lt"></i> rem, <i class="glyph glyph-pad glyph-b3" data-pad="3"></i> terug op de baan</b></span>
+                    <span>Pauze en besturing <b><i class="glyph glyph-shoulder" data-btn="menu"></i> of <i class="glyph glyph-shoulder" data-btn="view"></i></b></span>
+                </div>
+                <div class="hud-controls hud-for-touch">
+                    <span>Tractor / Exos <b>tik op Instappen · stuur met joystick</b></span>
+                    <span>Lopen <b>duim links</b></span>
+                    <span>Rondkijken <b>veeg rechts</b></span>
+                    <span>Zoomen <b>knijp rechts</b></span>
+                    <span>Camera achter je <b>dubbeltik rechts</b></span>
+                    <span>Actie <b>tik op de melding</b></span>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <button id="barn-switch-prompt" class="action-prompt" type="button" style="display:none;"></button>
+
+    <div id="look-hint" hidden><span class="glyph glyph-key">Klik</span> om rond te kijken</div>
+
+    <div id="touch-controls">
+        <div id="touch-look-zone"></div>
+        <div id="touch-move-zone">
+            <div id="touch-stick-base"><div id="touch-stick-knob"></div></div>
+        </div>
+        <div id="touch-action-buttons">
+            <button class="touch-btn" id="btnTouchSprint" type="button" aria-pressed="false" aria-label="Sprinten">
+                <svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></svg>
+                <span>Sprint</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <div id="landing-overlay" data-phase="sky" aria-label="Dairy Campus intro. Scroll to descend.">
+        <div class="landing-speed" aria-hidden="true"></div>
+    </div>
+
+    <div id="name-modal">
+        <div class="name-modal-box">
+            <h3>🧑‍🌾 Doe mee als boer!</h3>
+            <p>Vul je naam in om samen met anderen rond te lopen op de boerderij</p>
+            <input id="name-modal-input" type="text" maxlength="18" placeholder="Jouw naam" autocomplete="off" />
+            <div class="gender-toggle">
+                <button type="button" class="gender-btn" id="genderBoyBtn">👦 Jongen</button>
+                <button type="button" class="gender-btn" id="genderGirlBtn">👧 Meisje</button>
+            </div>
+            <button id="name-modal-submit" type="button">Start spel</button>
+        </div>
+    </div>
+
+    <div id="canvas3d"></div>
+
+    <script type="module" src="/src/start.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/", "destination": "/dcdt/" },
+    { "source": "/dcdt", "destination": "/dcdt/" }
+  ],
+  "headers": [
+    { "source": "/dcdt/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/dcdt/(.*)\\.(glb|fbx|jpg|jpeg|png|json|usdz|csv)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] },
+    { "source": "/dcdt/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}
