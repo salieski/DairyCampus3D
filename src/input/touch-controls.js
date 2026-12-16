@@ -1,4 +1,4 @@
-const STICK_RADIUS = 52;
+const STICK_RADIUS = 40;
 
 function capture(el, id) {
     try {
@@ -56,6 +56,8 @@ export function bindTouchControls({ touchInput, thirdPerson, getHeading } = {}) 
     moveZone?.addEventListener('pointerup', e => e.pointerId === stickId && endStick());
     moveZone?.addEventListener('pointercancel', e => e.pointerId === stickId && endStick());
 
+    moveZone?.addEventListener('lostpointercapture', e => e.pointerId === stickId && endStick());
+    window.addEventListener('blur', endStick);
     const looks = new Map();
     let pinch = 0, lastTap = 0;
     lookZone?.addEventListener('pointerdown', e => {

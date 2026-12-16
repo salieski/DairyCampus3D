@@ -5,7 +5,7 @@ import { driverPose } from './driver-pose.js';
 import { inputHints } from '../input/input-hints.js';
 
 const {clamp,smoothstep}=T.MathUtils;
-const step=1/60;
+
 const approach=(a,b,d)=>a+clamp(b-a,-d,d);
 function local(out,root,u,y,v) {
     const c=Math.cos(root.rotation.y),s=Math.sin(root.rotation.y);
@@ -20,7 +20,7 @@ export function createDriving(game) {
     const pose=driverPose(avatar), ray=new T.Raycaster();
     const foot=new T.Vector3(), start=new T.Vector3(), eye=new T.Vector3(), aim=new T.Vector3();
     const chaseEye=new T.Vector3(),chaseTarget=new T.Vector3();
-    let vehicle=null, side=1, phase='walk', t=0, speed=0, steer=0, carry=0;
+    let vehicle=null, side=1, phase='walk', t=0, speed=0, steer=0;
     let clicked=false, braking=false, message='', notice=0, startYaw=0, rear=false;
     // Capture short taps between rendered frames, even on slower devices.
     window.addEventListener('keydown',e=>{
@@ -28,29 +28,44 @@ export function createDriving(game) {
             clicked=true;
     });
     const panel=document.createElement('div'), label=document.createElement('span');
-    panel.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10% + 24px);z-index:24;display:flex;align-items:center;gap:12px;width:max-content;max-width:90vw;background:#142b31ed;color:white;border:1px solid #ffffff44;border-radius:14px;padding:8px 12px;font:600 14px/1.4 system-ui;box-shadow:0 4px 16px #0003';
+    panel.className='vehicle-controls';
+    panel.hidden=true;
+    label.setAttribute('role','status');
     panel.append(label);
-    function button(text) {
+    function button(icon) {
         const b=document.createElement('button');
-        b.style.cssText='font:inherit;background:#cef295;color:#153426;border:0;border-radius:9px;padding:8px 12px;white-space:nowrap;touch-action:none;cursor:pointer';
-        b.textContent=text;
+        b.type='button';
+        b.className='touch-btn';
+        b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span></span>`;
         panel.append(b);
         return b;
     }
-    const brake=button('Rem'),action=button('');
+    const brake=button('<circle cx="12" cy="12" r="7"/><path d="M4 5a11 11 0 0 0 0 14M20 5a11 11 0 0 1 0 14M12 9v3m0 3v.1"/>');
+    const action=button('<path/>');
+    brake.setAttribute('aria-label','Rem');
     brake.onpointerdown=e=>{braking=true;brake.setPointerCapture(e.pointerId);};
-    brake.onlostpointercapture=()=>braking=false;
+    brake.onpointerup=brake.onpointercancel=brake.onlostpointercapture=()=>braking=false;
+    window.addEventListener('blur',()=>{braking=false;clicked=false;});
     action.onclick=()=>{clicked=true;action.blur();};
-    panel.style.display='none';
     document.body.append(panel);
+    let lastHud;
     function hud(text,verb='') {
-        panel.style.display=text?'flex':'none';
-        if(!text) return;
-        if(label.textContent!==text) label.textContent=text;
-        const key=inputHints.device==='gamepad'?'R3 · ':inputHints.device==='touch'?'':'F · ';
+        const device=inputHints.device;
+        const state=[phase,device,text,verb].join('|');
+        if(lastHud===state) return;
+        lastHud=state;
+        document.body.classList.toggle('in-vehicle',!!vehicle);
+        panel.hidden=!text&&!verb;
+        label.textContent=text;
+        label.hidden=!text;
+        const key=device==='gamepad'?'R3 · ':device==='touch'?'':'F · ';
         action.hidden=!verb;
-        if(action.textContent!==key+verb) action.textContent=key+verb;
-        brake.hidden=phase!=='drive'||inputHints.device!=='touch';
+        action.setAttribute('aria-label',key+verb);
+        action.lastElementChild.textContent=key+verb;
+        action.querySelector('path').setAttribute('d',phase==='walk'
+            ? 'M14 4h6v16h-6M3 12h12m-5-5 5 5-5 5'
+            : 'M10 4H4v16h6M8 12h13m-5-5 5 5-5 5');
+        brake.hidden=phase!=='drive'||device!=='touch';
     }
     function clearSide(v,sign) {
         local(foot,v.root,v.exos?-2.73:-.18,0,sign*1.76);
@@ -69,7 +84,7 @@ export function createDriving(game) {
     }
     function board(v) {
         vehicle=v;
-        phase='enter'; t=0; carry=0; speed=steer=0; rear=false; notice=0;
+        phase='enter'; t=0; speed=steer=0; rear=false; notice=0;
         chaseEye.copy(camera.position);chaseTarget.copy(target);
         start.copy(p); startYaw=avatar.rotation.y;
         v.collider.leave();
@@ -131,9 +146,12 @@ export function createDriving(game) {
             (pad?.moveX||0)-joy.moveX,-1,1);
         const stop=k.Space||pad?.held?.a||braking;
         const goal=stop?0:power*(power<0?3:exos?5.5:9);
-        carry+=Math.min(.1,dt);
-        while(carry>=step) {
-            carry-=step;
+        // Consume this frame fully so the chassis and chase camera share a clock.
+        // Keep collision samples at most 15 cm apart even on a slow frame.
+        const count=Math.ceil(dt*60);
+        if(!count) return;
+        const step=dt/count;
+        for(let i=0;i<count;i++) {
             steer=approach(steer,turn,step*2.9);
             speed=approach(speed,goal,step*(stop?11:speed*goal<0?7:!power?2:exos?2.4:3.6));
             if(!speed) continue;
@@ -200,7 +218,7 @@ export function createDriving(game) {
             }
             const v=campus.tractors?.find(nearby)||(nearby(storyWorld.machine)?storyWorld.machine:null);
             if(!v){hud('');return false;}
-            hud(v.exos?'Lely Exos':'Tractor','Instappen');
+            hud('','Instappen');
             if(!use) return false;
             board(v);
         }
@@ -213,12 +231,10 @@ export function createDriving(game) {
         if(phase==='drive') {
             drive(dt,pad);
             motor(vehicle,speed);
-            const help=inputHints.device==='gamepad'?'RT / LT · sturen met stick · A rem':
-                inputHints.device==='touch'?'Stuur met de joystick':'W/S gas en achteruit · A/D sturen · Spatie rem · C terugkijken';
-            hud((speed<0?'R  ':'')+Math.round(Math.abs(speed)*3.6)+' km/u  ·  '+(notice>0?message:help),'Uitstappen');
+            hud(notice>0?message:'','Uitstappen');
         } else {
             t=clamp(t+(phase==='enter'?1:-1)*dt/2.2,0,1);
-            hud(phase==='enter'?'Instappen…':'Uitstappen…');
+            hud('');
             if(t===1){phase='drive';game.feel.sfx.play('tok',{at:p});}
         }
         animate(dt);
