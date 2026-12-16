@@ -160,7 +160,9 @@ export function terraceLawn(paving, buildings, collision, lawn, apron) {
     paving.updateWorldMatrix(true,false);
     const {index,attributes:{position}} = paving.geometry;
     const brick = [], grass = [], concrete = [];
-    const hedgeZ = 40.55;
+    const pathEdgeZ = 39.495;
+    const hedgeZ = pathEdgeZ - .33;
+    const binZ = hedgeZ - .1;
     const interpolate = (a,b,t) => a.clone().lerp(b,t);
     function emit(poly, out) {
         for(let i=1;i+1<poly.length;i++) {
@@ -178,14 +180,8 @@ export function terraceLawn(paving, buildings, collision, lawn, apron) {
         poly = split(poly,p=>-18.4-p.x,brick);
         poly = split(poly,p=>53.55-p.z,brick);
         poly = split(poly,p=>-22.1-p.x,concrete);
-        poly = split(poly,p=>hedgeZ+.33-p.z,concrete);
-        // Keep a short paved connection from the angled bridge, with a
-        // narrow return at the hedge end instead of a path across the turf.
-        if (poly.length) {
-            const west = clipPolygon(poly,p=>p.x+41.8,interpolate,false);
-            emit(clipPolygon(poly,p=>p.x+41.8,interpolate),grass);
-            emit(split(west,p=>39.495-p.z,concrete),grass);
-        }
+        // Continue the milking barn path edge across the full terrace.
+        emit(split(poly,p=>pathEdgeZ-p.z,concrete),grass);
     }
     function floor(points, transform) {
         const g = new T.BufferGeometry().setFromPoints(points);
@@ -216,11 +212,11 @@ export function terraceLawn(paving, buildings, collision, lawn, apron) {
         part(box(.32,.008,.32),0x57534c,x,-.075,47.55);
         for(let i=0;i<7;i++) part(box(.014,.007,.28),0x878780,x-.12+i*.04,-.069,47.55);
     }
-    const bin = (r,h,y,color) => part(new T.CylinderGeometry(r,r,h,16),color,-42.25,y,hedgeZ+.74);
+    const bin = (r,h,y,color) => part(new T.CylinderGeometry(r,r,h,16),color,-42.25,y,binZ);
     bin(.24,.81,.325,0x434d4a);
     bin(.265,.055,.756,0xb8b4a1);
     bin(.18,.01,.785,0x202929);
-    collision.addBox({x:-42.25,z:hedgeZ+.74,halfWidth:.24,halfDepth:.24,bottom:-.08,top:.79},'terrace-bin');
+    collision.addBox({x:-42.25,z:binZ,halfWidth:.24,halfDepth:.24,bottom:-.08,top:.79},'terrace-bin');
     // Young pollards in square soil beds on the pond side of the lawn.
     // Share the fixture batch so the crowns don't cost a draw per branch.
     for (const [x,z,height] of [[-40.9,35.6,2.38],[-43.62,35.35,2.06]]) {
