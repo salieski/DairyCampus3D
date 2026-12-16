@@ -227,6 +227,14 @@ export function createMinigameHost({ games, camera, controls, scene, world, onCh
 
     function tick(time) {
         if (!current) return;
+        if (document.hidden || document.documentElement.hasAttribute('data-game-paused')) {
+            last = time;
+            pointer.held = pointer.active = pointer.click = false;
+            held.clear();
+            pressed.clear();
+            frame = requestAnimationFrame(tick);
+            return;
+        }
         const dt = Math.min(0.05, (time - last) / 1000 || 0);
         last = time;
         const input = readInput();

@@ -9,6 +9,7 @@ import { HERO } from '../data/staff-characters.js';
 
 export function createGameLoop({
     driving, machineDetail,
+    paused = () => false,
     resolution = null,
     inkPass,
     sunLight,
@@ -102,6 +103,10 @@ export function createGameLoop({
     function animate(forcedDt, options) {
         if (typeof forcedDt !== 'number' || forcedDt > 1) {
             requestAnimationFrame(animate);
+            if (paused()) {
+                lastAnimateTime = performance.now() * 0.001;
+                return;
+            }
             if (!profiler?.manualQuality) resolution?.frame(performance.now());
         }
         stats?.begin();

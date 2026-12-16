@@ -19,6 +19,7 @@ export function setupLoop(game) {
     game.driving = createDriving(game);
     game.gameLoop = createGameLoop({
         driving: game.driving,
+        paused: () => game.viewportPaused,
         machineDetail: game.storyWorld.updateDetail,
         // Fewer pixels when frames are slow (retina screens render at up to 2x).
         resolution: createAdaptiveResolution(bootstrap.renderer, { min: PHONE ? Math.min(1.25, bootstrap.renderer.getPixelRatio()) : 1 }),

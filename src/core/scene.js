@@ -93,14 +93,12 @@ export function createScene({} = {}) {
         skyMat.uniforms.wind.value += dt * .0014;
     }
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1400);
-    // Phones: no MSAA and 1.25x pixels instead of 2x (a phone screen is small and
-    // its GPU and memory are too). ?lite=1 forces it on a desktop, for testing.
+    // Phone antialiasing is handled by the ink pass.
     const renderer = PHONE ? phoneRenderer() : new THREE.WebGLRenderer({ antialias: true });
     const campusArt = createCampusArt(renderer);
-    renderer.setSize(window.innerWidth, window.innerHeight);
     // Give retina phones a sharper image while bounding GPU cost on tablets.
     const mobileLimit = Math.sqrt(1800000 / Math.max(1, window.innerWidth * window.innerHeight));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, PHONE ? Math.max(1, mobileLimit) : 2));
+    renderer.setDrawingBufferSize(innerWidth, innerHeight, Math.min(window.devicePixelRatio, 2, PHONE ? Math.max(1, mobileLimit) : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);

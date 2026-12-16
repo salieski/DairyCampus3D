@@ -1,3 +1,4 @@
+import { setupResume } from './resume.js';
 /**
  * Starts the game the way the URL asks:
  * - `?view=game` / `?view=campus` (or `#game`): skip the intro.
@@ -8,7 +9,10 @@
 export function startGame(game) {
     const { bootstrap, campus, arrival, cameraControls, gameLoop } = game;
     const urlParams = new URLSearchParams(window.location.search);
-    const vParam = urlParams.has('tour') ? 'game' : urlParams.get('view') || (window.location.hash ? window.location.hash.replace('#', '') : null);
+    const tour = urlParams.has('tour');
+    const view = urlParams.get('view') || window.location.hash.slice(1);
+    const resume = !tour && (!view || view === 'game') ? setupResume(game) : null;
+    const vParam = tour || resume ? 'game' : view;
     if (vParam === 'game' || vParam === 'campus') {
         arrival.introStage = 'playing';
         arrival.cameraLocked = false;
@@ -17,7 +21,17 @@ export function startGame(game) {
         arrival.landingIntro.finish();
         if (vParam === 'game') game.viewMode.setGameMode(true, { skipIntro: true });
         game.setView(vParam);
-        if (vParam === 'game') campus.ready?.then(() => game.freePlay.begin()).catch(() => {});
+        if (vParam === 'game') campus.ready?.then(async () => {
+            if (resume && campus.barnVariant !== resume.barn) {
+                try {
+                    await campus.ensureBarnVariant(resume.barn);
+                    campus.setBarnVariant(resume.barn);
+                } catch {
+                    return game.freePlay.begin();
+                }
+            }
+            game.freePlay.begin({ resume });
+        }).catch(console.error);
         if (urlParams.has('tour'))
             Promise.all([import('../tour/cinematic-tour.js'), campus.ready]).then(([{ createCinematicTour }]) => {
                 game.tour = createCinematicTour({

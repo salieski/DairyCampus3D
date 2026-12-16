@@ -101,6 +101,15 @@ export function bindTouchControls({ touchInput, thirdPerson, getHeading } = {}) 
     });
 
     return {
+        reset() {
+            endStick();
+            looks.clear();
+            pinch = lastTap = 0;
+            interactTap = false;
+            touchInput.isJumping = touchInput.isSprinting = false;
+            btnSprint?.classList.remove('on');
+            btnSprint?.setAttribute('aria-pressed', 'false');
+        },
         takeInteract() {
             const tapped = interactTap;
             interactTap = false;

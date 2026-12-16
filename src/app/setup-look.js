@@ -1,3 +1,4 @@
+import { bindViewport } from './viewport.js';
 import { bindMouseLook } from '../input/mouse-look.js';
 import { createEmoteWheel } from '../ui/emote-wheel.js';
 
@@ -25,9 +26,5 @@ export function setupLook(game) {
         lookHint.hidden = !allowed || mouseLook.locked;
     }, 200);
 
-    window.addEventListener('resize', () => {
-        bootstrap.camera.aspect = window.innerWidth / window.innerHeight;
-        bootstrap.camera.updateProjectionMatrix();
-        bootstrap.renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    bindViewport(game);
 }

@@ -31,7 +31,17 @@ body {
     background: var(--bg); color: var(--text); font-family: var(--font);
     overflow: hidden; -webkit-font-smoothing: antialiased;
 }
-#canvas3d { width: 100vw; height: 100dvh; display: block; }
+#canvas3d { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; }
+#canvas3d > canvas { display: block; width: 100%; height: 100%; }
+#rotate-phone:not([hidden]) {
+    position: fixed; inset: 0; z-index: 2147483647;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: radial-gradient(ellipse at top, #214b49, #10232a 75%);
+    color: #fff; padding: 28px; text-align: center; touch-action: none;
+}
+#rotate-phone svg { color: #a4ebca; margin-bottom: 24px; }
+#rotate-phone strong { font: 700 26px/1.2 var(--font); }
+#rotate-phone span { color: #d3e6e5; margin-top: 10px; font: 16px/1.5 var(--font); }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }

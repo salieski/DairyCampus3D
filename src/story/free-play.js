@@ -562,10 +562,15 @@ export function createFreePlay({
 
     return {
         /** Called when the menu hands over: you stand in front of the reception (`name`: picked after Spelen). */
-        begin({ name = '' } = {}) {
+        begin({ name = '', resume } = {}) {
             active = true;
             applyWorld();
-            putPlayer(SPOTS.playerStart);
+            putPlayer(resume || SPOTS.playerStart);
+            if (resume) {
+                for (const id of resume.seen) state.setFlag('info:' + id);
+                toast('Welkom terug op de campus!');
+                return;
+            }
             const ps = inputHints.padStyle === 'playstation';
             const greeting = name ? `Welkom, ${name.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)}! ` : '';
             toast(
